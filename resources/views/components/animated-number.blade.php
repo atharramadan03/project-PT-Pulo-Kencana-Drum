@@ -11,7 +11,7 @@
     $formattedInitial = $prefix . number_format($numValue, 0, ',', '.') . $suffix;
 @endphp
 
-<span 
+<span
     wire:key="anim-{{ md5($prefix . $numValue . $suffix) }}"
     x-data="{
         target: {{ $numValue }},
@@ -52,3 +52,4 @@
     x-text="display"
     class="tabular-nums inline-block {{ $class }}"
 >{{ $formattedInitial }}</span>
+

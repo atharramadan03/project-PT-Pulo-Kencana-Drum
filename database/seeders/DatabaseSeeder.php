@@ -2,348 +2,276 @@
 
 namespace Database\Seeders;
 
-use App\Models\Employee;
-use App\Models\FinanceInvoice;
-use App\Models\OperationalExpenseLog;
-use App\Models\Supplier;
-use App\Models\User;
-use App\Models\VehicleMaintenanceLog;
-use App\Models\WarehouseFinanceLog;
+use App\Models\Barang;
+use App\Models\BarangMasuk;
+use App\Models\Pemasok;
+use App\Models\Pengguna;
+use App\Models\ProsesDrum;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Eksekusi seeder untuk mengisi data awal database pkdi_gudang.
-     */
     public function run(): void
     {
-        // 1. Akun Resmi Admin Gudang
-        User::updateOrCreate(
-            ['email' => 'admin@pkdi.co.id'],
+        // 1. Akun Pengguna (Owner & Gudang)
+        $owner = Pengguna::updateOrCreate(
+            ['email' => 'owner@pkdi.co.id'],
             [
-                'name' => 'Admin Gudang',
+                'nama_pengguna' => 'Hendra Wijaya',
+                'username' => 'owner_pkdi',
+                'password' => Hash::make('password123'),
+                'level_akses' => 'owner',
+                'status_akun' => 'aktif',
+            ]
+        );
+
+        $gudang = Pengguna::updateOrCreate(
+            ['email' => 'gudang@pkdi.co.id'],
+            [
+                'nama_pengguna' => 'Budi Santoso',
                 'username' => 'admin_gudang',
                 'password' => Hash::make('password123'),
-                'role' => 'admin_kantor',
-                'shift_jaga' => null,
+                'level_akses' => 'gudang',
                 'status_akun' => 'aktif',
             ]
         );
 
-        // 2. Akun Resmi Satpam Pos Gerbang
-        User::updateOrCreate(
-            ['email' => 'satpam@pkdi.co.id'],
+        // 2. Master Pemasok (Supplier / Klien Tetap Pengirim Drum)
+        $pemasok1 = Pemasok::firstOrCreate(
+            ['nama_pemasok' => 'PT Mitra Logam Bersama'],
             [
-                'name' => 'Satpam Pos Gerbang',
-                'username' => 'satpam_gerbang',
-                'password' => Hash::make('password123'),
-                'role' => 'satpam',
-                'shift_jaga' => 'Pagi',
-                'status_akun' => 'aktif',
+                'alamat' => 'Kawasan Industri Jababeka Tahap II, Cikarang, Bekasi',
+                'no_telepon' => '0812-9876-5432',
             ]
         );
 
-        // 3. Akun Resmi Admin Keuangan
-        $keuangan = User::updateOrCreate(
-            ['email' => 'keuangan@pkdi.co.id'],
+        $pemasok2 = Pemasok::firstOrCreate(
+            ['nama_pemasok' => 'PT Agro Pelita Nusantara'],
             [
-                'name' => 'Admin Keuangan',
-                'username' => 'admin_keuangan',
-                'password' => Hash::make('password123'),
-                'role' => 'admin_keuangan',
-                'shift_jaga' => null,
-                'status_akun' => 'aktif',
+                'alamat' => 'Jl. Raya Industri Karawang Barat No. 18, Karawang',
+                'no_telepon' => '0813-8451-2209',
             ]
         );
 
-        // 4. Data Awal Supplier Rekanan PKDI
-        $sup1 = Supplier::firstOrCreate(
-            ['kode_supplier' => 'SUP-202610-001'],
+        $pemasok3 = Pemasok::firstOrCreate(
+            ['nama_pemasok' => 'CV Sumber Kimia Cikarang'],
             [
-                'nama_supplier' => 'PT Mitra Logam Bersama',
-                'kategori_pasokan' => 'Bahan Baku Drum Logam',
-                'nama_pic' => 'Bpk. Hendra Gunawan',
-                'nomor_telepon' => '081298765432',
-                'alamat' => 'Kawasan Industri Jababeka Tahap II, Cikarang',
-                'status_kerjasama' => 'aktif',
-                'catatan' => 'Pemasok utama drum besi open top & tight head',
+                'alamat' => 'Jl. Raya Cakung Cilincing KM 4, Jakarta Utara',
+                'no_telepon' => '0815-7721-9040',
             ]
         );
 
-        $sup2 = Supplier::firstOrCreate(
-            ['kode_supplier' => 'SUP-202610-002'],
+        $pemasok4 = Pemasok::firstOrCreate(
+            ['nama_pemasok' => 'PT Petro Kimia Nusantara'],
             [
-                'nama_supplier' => 'Toko Cat Kimia Mandiri',
-                'kategori_pasokan' => 'Cat Epoxy & Thinner',
-                'nama_pic' => 'Ibu Rina Safitri',
-                'nomor_telepon' => '081387654321',
-                'alamat' => 'Jl. Penggilingan Raya No. 45, Pulogadung, Jakarta Timur',
-                'status_kerjasama' => 'aktif',
-                'catatan' => 'Pemasok cat oven coating biru dan thinner cuci',
+                'alamat' => 'Kawasan Berikat Marunda Blok C-12, Jakarta Utara',
+                'no_telepon' => '0811-2340-8891',
             ]
         );
 
-        $sup3 = Supplier::firstOrCreate(
-            ['kode_supplier' => 'SUP-202610-003'],
+        // 3. Master Barang (Jenis-Jenis Drum yang Dikelola Owner)
+        $brg1 = Barang::firstOrCreate(
+            ['nama_barang' => 'Drum Besi Open Top 200L'],
             [
-                'nama_supplier' => 'CV Sumber Makmur Sparepart',
-                'kategori_pasokan' => 'Suku Cadang & Pelumas',
-                'nama_pic' => 'Bpk. Budi Santoso',
-                'nomor_telepon' => '085711223344',
-                'alamat' => 'Sentra Otomotif Kranji Blok B3, Bekasi Barat',
-                'status_kerjasama' => 'aktif',
-                'catatan' => 'Rekanan suku cadang armada truk operasional',
+                'jenis_drum' => 'Drum Besi Open Top',
+                'kapasitas' => '200 Liter',
+                'harga_jasa' => 85000,
             ]
         );
 
-        // 5. Data Awal Karyawan Pengelola Biaya Operasional
-        $emp1 = Employee::firstOrCreate(
-            ['nik_karyawan' => 'EMP-202610-001'],
+        $brg2 = Barang::firstOrCreate(
+            ['nama_barang' => 'Drum Besi Tight Head 200L'],
             [
-                'nama_karyawan' => 'Agus Prasetyo',
-                'departemen' => 'Gudang & Workshop',
-                'jabatan' => 'Mandor Gudang & Rekondisi',
-                'nomor_telepon' => '085712345678',
-                'status_kerja' => 'aktif',
-                'tanggal_masuk' => now()->subYears(2)->toDateString(),
-                'catatan' => 'Penanggung jawab biaya APD & operasional pembersihan drum',
+                'jenis_drum' => 'Drum Besi Tight Head',
+                'kapasitas' => '200 Liter',
+                'harga_jasa' => 95000,
             ]
         );
 
-        $emp2 = Employee::firstOrCreate(
-            ['nik_karyawan' => 'EMP-202610-002'],
+        $brg3 = Barang::firstOrCreate(
+            ['nama_barang' => 'Drum Plastik Poligen 200L'],
             [
-                'nama_karyawan' => 'Dedi Suryana',
-                'departemen' => 'Logistik Armada',
-                'jabatan' => 'Supir Truk Armada B 9481 KDA',
-                'nomor_telepon' => '087812345678',
-                'status_kerja' => 'aktif',
-                'tanggal_masuk' => now()->subYear()->toDateString(),
-                'catatan' => 'Pengelola kas kecil BBM solar & tol armada',
+                'jenis_drum' => 'Poligen / HDPE',
+                'kapasitas' => '200 Liter',
+                'harga_jasa' => 65000,
             ]
         );
 
-        $emp3 = Employee::firstOrCreate(
-            ['nik_karyawan' => 'EMP-202610-003'],
+        $brg4 = Barang::firstOrCreate(
+            ['nama_barang' => 'Drum Kimia Heavy Duty 210L'],
             [
-                'nama_karyawan' => 'Rahmat Hidayat',
-                'departemen' => 'Teknisi Pemeliharaan',
-                'jabatan' => 'Teknisi Mesin & Pompa Cuci B3',
-                'nomor_telepon' => '089612345678',
-                'status_kerja' => 'aktif',
-                'tanggal_masuk' => now()->subMonths(8)->toDateString(),
-                'catatan' => 'Pengelola biaya pemeliharaan mesin & pompa workshop',
+                'jenis_drum' => 'Drum Besi Coating',
+                'kapasitas' => '210 Liter',
+                'harga_jasa' => 115000,
             ]
         );
 
-        $emp4 = Employee::firstOrCreate(
-            ['nik_karyawan' => 'EMP-202610-004'],
-            [
-                'nama_karyawan' => 'Siti Aminah',
-                'departemen' => 'Operasional Kantor',
-                'jabatan' => 'Staf Pengadaan & ATK Pabrik',
-                'nomor_telepon' => '081234567890',
-                'status_kerja' => 'aktif',
-                'tanggal_masuk' => now()->subMonths(5)->toDateString(),
-                'catatan' => 'Pengelola biaya konsumsi karyawan & ATK',
-            ]
-        );
+        // 4. Transaksi Barang Masuk + Detail & Retur (Multi-item selama 7 hari terakhir)
+        if (BarangMasuk::count() === 0) {
+            $transaksiSeed = [
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok1->id_pemasok,
+                    'tgl_masuk' => now()->subDays(6)->toDateString(),
+                    'keterangan' => 'Pengiriman rutin tahap 1 dari Jababeka, kondisi mayoritas layak rekondisi.',
+                    'items' => [
+                        ['id_barang' => $brg1->id_barang, 'jumlah_diterima' => 80, 'jumlah_retur' => 4],
+                        ['id_barang' => $brg2->id_barang, 'jumlah_diterima' => 40, 'jumlah_retur' => 2],
+                    ],
+                ],
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok2->id_pemasok,
+                    'tgl_masuk' => now()->subDays(5)->toDateString(),
+                    'keterangan' => 'Drum bekas bahan agro cair, 5 unit penyok parah langsung diretur.',
+                    'items' => [
+                        ['id_barang' => $brg3->id_barang, 'jumlah_diterima' => 95, 'jumlah_retur' => 5],
+                    ],
+                ],
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok3->id_pemasok,
+                    'tgl_masuk' => now()->subDays(4)->toDateString(),
+                    'keterangan' => 'Kiriman campuran drum besi dan drum kimia coating.',
+                    'items' => [
+                        ['id_barang' => $brg2->id_barang, 'jumlah_diterima' => 60, 'jumlah_retur' => 0],
+                        ['id_barang' => $brg4->id_barang, 'jumlah_diterima' => 45, 'jumlah_retur' => 3],
+                    ],
+                ],
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok4->id_pemasok,
+                    'tgl_masuk' => now()->subDays(2)->toDateString(),
+                    'keterangan' => 'Pengiriman depo Marunda untuk pencucian dan pengecatan biru.',
+                    'items' => [
+                        ['id_barang' => $brg1->id_barang, 'jumlah_diterima' => 70, 'jumlah_retur' => 2],
+                        ['id_barang' => $brg3->id_barang, 'jumlah_diterima' => 50, 'jumlah_retur' => 1],
+                    ],
+                ],
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok1->id_pemasok,
+                    'tgl_masuk' => now()->subDay()->toDateString(),
+                    'keterangan' => 'Tambahan pasokan drum besi tight head akhir pekan.',
+                    'items' => [
+                        ['id_barang' => $brg2->id_barang, 'jumlah_diterima' => 85, 'jumlah_retur' => 3],
+                    ],
+                ],
+                [
+                    'id_pengguna' => $gudang->id_pengguna,
+                    'id_pemasok' => $pemasok2->id_pemasok,
+                    'tgl_masuk' => now()->toDateString(),
+                    'keterangan' => 'Kedatangan pagi untuk antrean sortir hari ini.',
+                    'items' => [
+                        ['id_barang' => $brg4->id_barang, 'jumlah_diterima' => 60, 'jumlah_retur' => 0],
+                        ['id_barang' => $brg1->id_barang, 'jumlah_diterima' => 40, 'jumlah_retur' => 2],
+                    ],
+                ],
+            ];
 
-        // Data Awal Transaksi Keuangan Stok Gudang (Pemasukan & Pengeluaran)
-        if (WarehouseFinanceLog::count() === 0) {
-            WarehouseFinanceLog::create([
-                'user_id' => $keuangan->id,
-                'drum_batch_id' => null,
-                'supplier_id' => $sup1->id,
-                'kode_transaksi' => 'TRX-STK-202610-001',
-                'jenis_transaksi' => 'pengeluaran',
-                'kategori' => 'pembelian_batch',
-                'tanggal_transaksi' => now()->subDays(6)->toDateString(),
-                'jumlah_unit' => 150,
-                'nominal' => 18750000,
-                'metode_pembayaran' => 'transfer',
-                'pihak_terkait' => 'PT Mitra Logam Bersama',
-                'keterangan' => 'Pembelian bahan baku 150 drum besi open top',
-            ]);
+            $createdMasuk = [];
+            foreach ($transaksiSeed as $trx) {
+                $totalDiterima = collect($trx['items'])->sum('jumlah_diterima');
 
-            WarehouseFinanceLog::create([
-                'user_id' => $keuangan->id,
-                'drum_batch_id' => null,
-                'supplier_id' => $sup2->id,
-                'kode_transaksi' => 'TRX-STK-202610-002',
-                'jenis_transaksi' => 'pengeluaran',
-                'kategori' => 'bahan_operasional',
-                'tanggal_transaksi' => now()->subDays(4)->toDateString(),
-                'jumlah_unit' => 0,
-                'nominal' => 4500000,
-                'metode_pembayaran' => 'transfer',
-                'pihak_terkait' => 'Toko Cat Kimia Mandiri',
-                'keterangan' => 'Pembelian thinner & cat epoxy biru drum industri',
-            ]);
+                $bm = BarangMasuk::create([
+                    'id_pengguna' => $trx['id_pengguna'],
+                    'id_pemasok' => $trx['id_pemasok'],
+                    'tgl_masuk' => $trx['tgl_masuk'],
+                    'total_jumlah' => $totalDiterima,
+                    'keterangan' => $trx['keterangan'],
+                ]);
 
-            WarehouseFinanceLog::create([
-                'user_id' => $keuangan->id,
-                'drum_batch_id' => null,
-                'kode_transaksi' => 'TRX-STK-202610-003',
-                'jenis_transaksi' => 'pemasukan',
-                'kategori' => 'penjualan_drum',
-                'tanggal_transaksi' => now()->subDays(3)->toDateString(),
-                'jumlah_unit' => 90,
-                'nominal' => 22500000,
-                'metode_pembayaran' => 'transfer',
-                'pihak_terkait' => 'CV Sumber Kimia Cikarang',
-                'keterangan' => 'Penjualan 90 drum rekondisi siap pakai',
-            ]);
+                $attachData = [];
+                foreach ($trx['items'] as $item) {
+                    $attachData[$item['id_barang']] = [
+                        'jumlah_diterima' => $item['jumlah_diterima'],
+                        'jumlah_retur' => $item['jumlah_retur'],
+                    ];
+                }
+                $bm->barang()->attach($attachData);
+                $createdMasuk[] = $bm;
+            }
 
-            WarehouseFinanceLog::create([
-                'user_id' => $keuangan->id,
-                'drum_batch_id' => null,
-                'kode_transaksi' => 'TRX-STK-202610-004',
-                'jenis_transaksi' => 'pemasukan',
-                'kategori' => 'penjualan_drum',
-                'tanggal_transaksi' => now()->subDays(1)->toDateString(),
-                'jumlah_unit' => 120,
-                'nominal' => 31200000,
-                'metode_pembayaran' => 'tempo',
-                'pihak_terkait' => 'PT Agro Pelita Nusantara',
-                'keterangan' => 'Pengiriman 120 unit drum galvanis selesai rekondisi',
-            ]);
+            // 5. Transaksi Proses Drum (Tarik dari id_barang_masuk)
+            $prosesSeed = [
+                [
+                    'id_barang_masuk' => $createdMasuk[0]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(5)->toDateString(),
+                    'tahap_proses' => 'penyortiran',
+                    'jumlah_diproses' => 120,
+                    'jumlah_rusak' => 2,
+                    'status_proses' => 'selesai',
+                    'catatan' => 'Sortir fisik awal selesai, 2 drum bocor halus di dasar.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[0]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(4)->toDateString(),
+                    'tahap_proses' => 'pencucian',
+                    'jumlah_diproses' => 118,
+                    'jumlah_rusak' => 0,
+                    'status_proses' => 'selesai',
+                    'catatan' => 'Pencucian kimia dan pembilasan selesai bersih.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[0]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(3)->toDateString(),
+                    'tahap_proses' => 'pengecatan',
+                    'jumlah_diproses' => 118,
+                    'jumlah_rusak' => 1,
+                    'status_proses' => 'selesai',
+                    'catatan' => 'Coating biru oven selesai dan lulus uji kebocoran.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[1]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(4)->toDateString(),
+                    'tahap_proses' => 'pencucian',
+                    'jumlah_diproses' => 95,
+                    'jumlah_rusak' => 1,
+                    'status_proses' => 'selesai',
+                    'catatan' => 'Pencucian drum poligen menggunakan air bertekanan.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[2]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(3)->toDateString(),
+                    'tahap_proses' => 'peniupan',
+                    'jumlah_diproses' => 105,
+                    'jumlah_rusak' => 3,
+                    'status_proses' => 'selesai',
+                    'catatan' => 'Peniupan ulang badan drum penyok, 3 unit retak.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[2]->id_barang_masuk,
+                    'tgl_proses' => now()->subDays(2)->toDateString(),
+                    'tahap_proses' => 'pengecatan',
+                    'jumlah_diproses' => 102,
+                    'jumlah_rusak' => 0,
+                    'status_proses' => 'dalam_proses',
+                    'catatan' => 'Sedang dalam antrean oven pengecatan gelombang 2.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[3]->id_barang_masuk,
+                    'tgl_proses' => now()->subDay()->toDateString(),
+                    'tahap_proses' => 'penyortiran',
+                    'jumlah_diproses' => 120,
+                    'jumlah_rusak' => 2,
+                    'status_proses' => 'dalam_proses',
+                    'catatan' => 'Pemisahan drum besi dan poligen sebelum dicuci.',
+                ],
+                [
+                    'id_barang_masuk' => $createdMasuk[4]->id_barang_masuk,
+                    'tgl_proses' => now()->toDateString(),
+                    'tahap_proses' => 'peniupan',
+                    'jumlah_diproses' => 85,
+                    'jumlah_rusak' => 1,
+                    'status_proses' => 'dalam_proses',
+                    'catatan' => 'Sedang berlangsung di line denting 2.',
+                ],
+            ];
+
+            foreach ($prosesSeed as $pr) {
+                ProsesDrum::create($pr);
+            }
         }
-
-        // Data Awal Biaya Perbaikan Mobil / Armada Operasional
-        if (VehicleMaintenanceLog::count() === 0) {
-            VehicleMaintenanceLog::create([
-                'user_id' => $keuangan->id,
-                'nomor_polisi' => 'B 9481 KDA',
-                'jenis_kendaraan' => 'Truk Tronton Box',
-                'tanggal_perbaikan' => now()->subDays(5)->toDateString(),
-                'jenis_perbaikan' => 'Ganti Oli Mesin & Filter Oli',
-                'nama_bengkel' => 'Bengkel Sumber Diesel',
-                'biaya' => 2450000,
-                'status_perbaikan' => 'selesai',
-                'keterangan' => 'Servis berkala rutin 10.000 KM armada distribusi',
-            ]);
-
-            VehicleMaintenanceLog::create([
-                'user_id' => $keuangan->id,
-                'nomor_polisi' => 'B 9123 KDA',
-                'jenis_kendaraan' => 'Truk Engkel Bak',
-                'tanggal_perbaikan' => now()->subDays(2)->toDateString(),
-                'jenis_perbaikan' => 'Perbaikan Sistem Rem & Kampas Baru',
-                'nama_bengkel' => 'Bengkel Mobil Maju Jaya',
-                'biaya' => 1800000,
-                'status_perbaikan' => 'selesai',
-                'keterangan' => 'Penggantian kampas rem roda depan dan kuras minyak rem',
-            ]);
-
-            VehicleMaintenanceLog::create([
-                'user_id' => $keuangan->id,
-                'nomor_polisi' => 'B 9088 TDA',
-                'jenis_kendaraan' => 'Pickup Operasional',
-                'tanggal_perbaikan' => now()->toDateString(),
-                'jenis_perbaikan' => 'Ganti 2 Ban Luar Belakang',
-                'nama_bengkel' => 'Toko Ban Sentosa',
-                'biaya' => 1650000,
-                'status_perbaikan' => 'dalam_pengerjaan',
-                'keterangan' => 'Ban belakang aus tergores material gudang',
-            ]);
-        }
-
-        if (FinanceInvoice::count() === 0) {
-            FinanceInvoice::create([
-                'user_id' => $keuangan->id,
-                'kode_tagihan' => 'INV-202611-001',
-                'nomor_invoice' => 'INV/PKDI/2026/XI/012',
-                'jenis_tagihan' => 'tagihan_pelanggan',
-                'pihak_terkait' => 'PT Agro Pelita Nusantara',
-                'nominal' => 31200000,
-                'nominal_dibayar' => 31200000,
-                'tanggal_terbit' => now()->subDays(5)->toDateString(),
-                'tanggal_jatuh_tempo' => now()->addDays(25)->toDateString(),
-                'tanggal_lunas' => now()->subDays(1)->toDateString(),
-                'status_pembayaran' => 'lunas',
-                'metode_pembayaran' => 'transfer_bank',
-                'keterangan' => 'Pelunasan PO 120 Unit Drum Metal Coating Kuning',
-            ]);
-
-            FinanceInvoice::create([
-                'user_id' => $keuangan->id,
-                'kode_tagihan' => 'INV-202611-002',
-                'nomor_invoice' => 'FKT-SUP/SKM/8812',
-                'jenis_tagihan' => 'tagihan_vendor',
-                'pihak_terkait' => 'PT Surya Kimia Murni',
-                'nominal' => 14500000,
-                'nominal_dibayar' => 5000000,
-                'tanggal_terbit' => now()->subDays(3)->toDateString(),
-                'tanggal_jatuh_tempo' => now()->addDays(11)->toDateString(),
-                'status_pembayaran' => 'sebagian',
-                'metode_pembayaran' => 'transfer_bank',
-                'keterangan' => 'Pengadaan chemical degreaser dan soda api pencucian drum',
-            ]);
-
-            FinanceInvoice::create([
-                'user_id' => $keuangan->id,
-                'kode_tagihan' => 'INV-202611-003',
-                'nomor_invoice' => 'INV/PKDI/2026/XI/015',
-                'jenis_tagihan' => 'tagihan_pelanggan',
-                'pihak_terkait' => 'CV Sumber Kimia Abadi',
-                'nominal' => 18750000,
-                'nominal_dibayar' => 0,
-                'tanggal_terbit' => now()->subDays(1)->toDateString(),
-                'tanggal_jatuh_tempo' => now()->addDays(13)->toDateString(),
-                'status_pembayaran' => 'belum_dibayar',
-                'metode_pembayaran' => 'transfer_bank',
-                'keterangan' => 'Tagihan termin 1 pengiriman 90 unit drum rekondisi biru',
-            ]);
-        }
-
-        if (OperationalExpenseLog::count() === 0) {
-            OperationalExpenseLog::create([
-                'user_id' => $keuangan->id,
-                'employee_id' => $emp3->id,
-                'kode_biaya' => 'BOP-202611-001',
-                'kategori_biaya' => 'listrik_air',
-                'nama_biaya' => 'Tagihan Listrik PLN Pabrik & Pompa Cuci Drum',
-                'nominal' => 4850000,
-                'tanggal_pengeluaran' => now()->subDays(4)->toDateString(),
-                'metode_pembayaran' => 'transfer_bank',
-                'nomor_bukti' => 'PLN-REK-202610-9921',
-                'penerima_dana' => 'PT PLN (Persero)',
-                'keterangan' => 'Daya 33.000 VA operasional workshop dan gudang',
-            ]);
-
-            OperationalExpenseLog::create([
-                'user_id' => $keuangan->id,
-                'employee_id' => $emp2->id,
-                'kode_biaya' => 'BOP-202611-002',
-                'kategori_biaya' => 'bbm_solar',
-                'nama_biaya' => 'Pengisian Solar Truk Armada B 9123 KDA & Genset',
-                'nominal' => 1400000,
-                'tanggal_pengeluaran' => now()->subDays(2)->toDateString(),
-                'metode_pembayaran' => 'tunai_kas_kecil',
-                'nomor_bukti' => 'SPBU-34-17129-A',
-                'penerima_dana' => 'SPBU Pertamina Cikarang',
-                'keterangan' => 'Pengiriman drum ke kawasan industri Cikarang',
-            ]);
-
-            OperationalExpenseLog::create([
-                'user_id' => $keuangan->id,
-                'employee_id' => $emp1->id,
-                'kode_biaya' => 'BOP-202611-003',
-                'kategori_biaya' => 'perlengkapan_apd',
-                'nama_biaya' => 'Pengadaan Masker Gas Respirator B3 & Sarung Tangan Karet',
-                'nominal' => 850000,
-                'tanggal_pengeluaran' => now()->subDays(1)->toDateString(),
-                'metode_pembayaran' => 'tunai_kas_kecil',
-                'nomor_bukti' => 'NOTA-K3-4410',
-                'penerima_dana' => 'Toko Safety Mandiri',
-                'keterangan' => 'Kebutuhan APD tim peniupan & pencucian drum chemical',
-            ]);
-        }
-
-        // 6. Data Dummy Satpam & Admin Gudang
-        $this->call(WarehouseAndSecuritySeeder::class);
     }
 }

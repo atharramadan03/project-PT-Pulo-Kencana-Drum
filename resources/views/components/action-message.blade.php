@@ -11,6 +11,7 @@
      x-transition:leave-start="opacity-100 scale-100"
      x-transition:leave-end="opacity-0 scale-95"
      style="display: none;"
-    {{ $attributes->merge(['class' => 'text-sm text-gray-600']) }}>
-    {{ $slot->isEmpty() ? __('Saved.') : $slot }}
+    {{ $attributes->merge(['class' => 'text-xs font-medium text-success']) }}>
+    {{ $slot->isEmpty() ? __('Tersimpan.') : $slot }}
 </div>
+

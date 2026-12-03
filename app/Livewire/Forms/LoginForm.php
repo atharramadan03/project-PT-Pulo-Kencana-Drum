@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Forms;
 
+use App\Models\Pengguna;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +17,7 @@ class LoginForm extends Form
     #[Validate('string')]
     public string $email = '';
 
-    #[Validate('required', message: 'Password akun wajib diisi.')]
+    #[Validate('required', message: 'Kata sandi akun wajib diisi.')]
     #[Validate('string')]
     public string $password = '';
 
@@ -24,7 +25,7 @@ class LoginForm extends Form
     public bool $remember = false;
 
     /**
-     * Attempt to authenticate the request's credentials (supports Email, Username, or Name).
+     * Autentikasi akun berdasarkan Email, Username, atau Nama Pengguna.
      *
      * @throws ValidationException
      */
@@ -42,7 +43,7 @@ class LoginForm extends Form
 
         if (! $authenticated && $fieldType === 'username') {
             $authenticated = Auth::attempt([
-                'name' => $loginInput,
+                'nama_pengguna' => $loginInput,
                 'password' => $this->password,
             ], $this->remember);
         }
@@ -51,16 +52,23 @@ class LoginForm extends Form
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'form.email' => trans('auth.failed'),
+                'form.email' => 'Username, email, atau kata sandi tidak sesuai.',
+            ]);
+        }
+
+        /** @var Pengguna|null $user */
+        $user = Auth::user();
+        if ($user && $user->status_akun !== 'aktif') {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'form.email' => 'Akun Anda sedang dinonaktifkan. Hubungi Owner perusahaan.',
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
     }
 
-    /**
-     * Ensure the authentication request is not rate limited.
-     */
     protected function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -79,9 +87,6 @@ class LoginForm extends Form
         ]);
     }
 
-    /**
-     * Get the authentication rate limiting throttle key.
-     */
     protected function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
